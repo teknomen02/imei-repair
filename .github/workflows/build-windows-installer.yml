@@ -1,0 +1,39 @@
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Inno Setup
+        shell: powershell
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build setup.exe
+        shell: powershell
+        run: |
+          Set-Location desktop
+          powershell -ExecutionPolicy Bypass -File .\installer\build_windows.ps1
+
+      - name: Upload setup.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: OLD-GSM-Tools-Setup
+          path: desktop/dist-installer/OLD-GSM-Tools-Setup.exe
+          if-no-files-found: error
