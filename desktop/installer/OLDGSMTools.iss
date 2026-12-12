@@ -1,5 +1,5 @@
 #define AppName "OLD GSM Tools"
-#define AppVersion "0.1.0"
+#define AppVersion "0.2.0"
 #define AppPublisher "BeatSleuth13"
 #define AppExeName "OLD GSM Tools.exe"
 
@@ -12,6 +12,8 @@ DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 OutputDir=..\dist-installer
 OutputBaseFilename=OLD-GSM-Tools-Setup
+SetupIconFile=..\assets\old_gsm_tools.ico
+UninstallDisplayIcon={app}\{#AppExeName}
 Compression=lzma2
 SolidCompression=yes
 PrivilegesRequired=admin

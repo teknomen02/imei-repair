@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import time
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -12,6 +13,18 @@ from .models import CommandResult, Device, DeviceMode
 
 class ToolNotFoundError(RuntimeError):
     pass
+
+
+def parse_user_packages(output: str) -> list[str]:
+    package_pattern = re.compile(r"[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+")
+    packages = {
+        package
+        for line in output.splitlines()
+        if line.startswith("package:")
+        for package in (line.partition(":")[2].strip(),)
+        if package_pattern.fullmatch(package)
+    }
+    return sorted(packages)
 
 
 class CommandRunner:

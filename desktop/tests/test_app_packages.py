@@ -1,6 +1,6 @@
 import unittest
 
-from old_gsm_tools.app import OldGsmToolsApp
+from old_gsm_tools.commands import parse_user_packages
 
 
 class UserPackageTests(unittest.TestCase):
@@ -13,7 +13,7 @@ class UserPackageTests(unittest.TestCase):
             "package:../../unexpected\n"
         )
         self.assertEqual(
-            OldGsmToolsApp._parse_user_packages(output),
+            parse_user_packages(output),
             ["com.example.app"],
         )
 

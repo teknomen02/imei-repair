@@ -1,6 +1,7 @@
 # OLD GSM Tools
 
-Windows için özgün, eklenti tabanlı GSM tanılama ve cihaz yönetim istemcisi.
+Sürüm 0.2.0, Panda3D gerçek zamanlı 3D arayüzüyle çalışan Windows GSM tanılama
+ve cihaz yönetim istemcisidir.
 
 ## Kurulum
 
@@ -23,7 +24,7 @@ python -m old_gsm_tools
 
 ## Kapsam
 
-- Türkçe servis menüsü: Ana Sayfa, Cihaz Bilgileri, IMEI TOOL, NVRAM/QCN yedek katalogları, Qualcomm/MediaTek servis bilgi sayfaları, tanılama, işlem geçmişi ve ayarlar
+- Türkçe servis menüsü: Ana Sayfa, Cihaz Bilgileri, IMEI TOOL, ADB, Fastboot, NVRAM/QCN yedek katalogları, Qualcomm/MediaTek servis bilgi sayfaları, tanılama, işlem geçmişi ve ayarlar
 - ADB ve Fastboot cihaz keşfi
 - Salt okunur cihaz tanılama
 - IMEI biçimi ve kontrol toplamı doğrulama
@@ -31,7 +32,8 @@ python -m old_gsm_tools
 - Ana menüde IMEI TOOL: ADB'nin sunduğu sabit Android özelliklerinden salt okunur IMEI algılama, durum ve bütünlük kontrolü
 - Qualcomm/MediaTek işlemci tanıma ve resmi servis yönlendirmesi
 - Orijinal IMEI onarımı için üretici/yetkili servis bağlantıları
-- ADB/Fastboot komut çalıştırma
+- ADB servis sayfasında bağlantı durumu, temel Android bilgileri, pil/depolama sorguları ve yeniden başlatma seçenekleri
+- Fastboot servis sayfasında ürün, slot ve bootloader durumunu salt okunur sorgulama
 - ADB üzerinden pil, depolama ve temel modem/Android bilgileriyle tanı raporu dışa aktarma
 - Fastboot ürün, aktif slot ve bootloader durumunu salt okunur sorgulama
 - Windows `pnputil` ile bağlı USB sürücü envanteri

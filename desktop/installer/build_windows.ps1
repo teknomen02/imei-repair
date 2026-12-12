@@ -8,6 +8,7 @@ $desktopRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $desktopRoot
 
 python -m pip install --upgrade -r requirements-build.txt
+python .\tools\generate_icon.py
 python -m PyInstaller --clean --noconfirm old_gsm_tools.spec
 
 if (-not (Test-Path -LiteralPath $InnoSetupCompiler)) {

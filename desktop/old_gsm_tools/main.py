@@ -1,4 +1,4 @@
-from .app import run
+from .three_d_app import run
 
 
 if __name__ == "__main__":

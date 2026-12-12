@@ -1,8 +1,9 @@
 # Windows Kurulum Paketi
 
-`OLD-GSM-Tools-Setup.exe`, aşağıdaki bileşenleri kurar:
+`OLD-GSM-Tools-Setup.exe`, Panda3D tabanlı 3D arayüze sahip uygulamayı ve aşağıdaki bileşenleri kurar:
 
-- PyInstaller ile paketlenen OLD GSM Tools uygulaması
+- PyInstaller ile paketlenen OLD GSM Tools uygulaması ve program simgesi
+- Panda3D gerçek zamanlı 3D motoru ve DirectGUI arayüzü
 - Android SDK Platform Tools (`adb` ve `fastboot`)
 - Google Android USB sürücüsü
 - Microsoft Visual C++ x64 Redistributable

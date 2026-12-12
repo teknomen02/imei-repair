@@ -1,16 +1,20 @@
 # -*- mode: python -*-
 
-from PyInstaller.utils.hooks import collect_submodules
+from PyInstaller.utils.hooks import collect_all
 
 
 block_cipher = None
-hiddenimports = collect_submodules("old_gsm_tools")
+panda_datas, panda_binaries, panda_hiddenimports = collect_all("panda3d")
+direct_datas, direct_binaries, direct_hiddenimports = collect_all("direct")
+datas = panda_datas + direct_datas + [("assets/old_gsm_tools.ico", "assets")]
+binaries = panda_binaries + direct_binaries
+hiddenimports = panda_hiddenimports + direct_hiddenimports
 
 a = Analysis(
     ["launcher.py"],
     pathex=[],
-    binaries=[],
-    datas=[],
+    binaries=binaries,
+    datas=datas,
     hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},
@@ -39,6 +43,7 @@ exe = EXE(
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
+    icon="assets/old_gsm_tools.ico",
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
