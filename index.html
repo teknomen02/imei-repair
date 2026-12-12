@@ -1,1614 +1,372 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="initial-scale=1, width=device-width">
-  <meta name="theme-color" content="rgb(13, 17, 23)">
-  <meta name="description" content="Follow the Windows setup guide and copy the PowerShell command for your installation method.">
-  <title>Windows Setup Guide</title>
-  <link rel="icon" type="image/svg+xml" sizes="any"
-        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161b22'/%3E%3Cg fill='none' stroke='%237ee787' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 7 8 5v10l-9 5-9-5V11zm-9 5 9 5 9-5m-9 5v10'/%3E%3C/g%3E%3C/svg%3E">
-  <style id="setup-layout">
-/* Shared colors, layout, and styles for desktop and mobile. */
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1018">
+  <meta name="description" content="OLD GSM Tools: Windows için Android cihaz tanılama, IMEI görüntüleme, ADB/Fastboot ve sürücü yönetimi.">
+  <meta property="og:title" content="OLD GSM Tools — Android servis ve tanılama">
+  <meta property="og:description" content="Windows için güvenli Android cihaz tanılama ve servis yardımcıları.">
+  <meta property="og:type" content="website">
+  <title>OLD GSM Tools — Android servis ve tanılama</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23151f2d'/%3E%3Cpath d='M20 7 31 13v14L20 33 9 27V13zm-11 6 11 7 11-7m-11 7v13' fill='none' stroke='%237ee787' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      --bg: #0b1018;
+      --surface: #111a26;
+      --surface-raised: #152131;
+      --line: #263548;
+      --text: #edf3fa;
+      --muted: #9aaabd;
+      --green: #83e6a0;
+      --blue: #9ac5ff;
+    }
 
-:root {
-  color-scheme:dark;
-  --page-background:#0d1117;
-  --surface-color:#161b22;
-  --border-color:#30363d;
-  --text-secondary:#919ba8;
-  --text-primary:#e6edf3;
-  --link-color:#58a6ff;
-  --accent-color:#3fb950;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  font-synthesis:none;
-}
-* {
-  box-sizing:border-box;
-}
-body {
-  margin:0;
-  min-height:100vh;
-  min-height:100svh;
-  display:grid;
-  place-items:center;
-  padding:26px;
-  background:var(--page-background);
-  color:var(--text-primary);
-  font-size:13px;
-  line-height:1.5;
-}
-a {
-  color:var(--link-color);
-  text-decoration:none;
-}
-a:hover {
-  text-decoration:underline;
-}
-button {
-  font:inherit;
-  cursor:pointer;
-}
-button:disabled {
-  cursor:not-allowed;
-  opacity:.35;
-}
-button,a {
-  -webkit-tap-highlight-color:transparent;
-}
-button:focus-visible,a:focus-visible,pre:focus-visible {
-  outline:2px solid var(--link-color);
-  outline-offset:4px;
-}
-[hidden] {
-  display:none!important;
-}
-.ambient-canvas {
-  position:fixed;
-  inset:0;
-  overflow:hidden;
-  pointer-events:none;
-  z-index:-1;
-  background:radial-gradient(ellipse at 50% 40%,#161d27 0,#0d1117 72%);
-}
-.ambient-grid {
-  position:absolute;
-  inset:0;
-  background-image:linear-gradient(#8b949e07 1px,transparent 1px),linear-gradient(90deg,#8b949e07 1px,transparent 1px);
-  background-size:48px 48px;
-  mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);
-}
-.ambient-orb {
-  position:absolute;
-  width:520px;
-  height:520px;
-  border-radius:50%;
-  filter:blur(85px);
-  opacity:.12;
-  animation:ambient-drift 18s ease-in-out infinite alternate;
-}
-.ambient-orb--accent-color {
-  background:#238636;
-  top:3%;
-  left:calc(50% - 650px);
-}
-.ambient-orb--link-color {
-  background:#1f6feb;
-  right:calc(50% - 600px);
-  bottom:-10%;
-  animation-delay:-9s;
-  opacity:.11;
-}
-.install-shell {
-  width:min(1000px,100%);
-  animation:panel-reveal .65s cubic-bezier(.2,.8,.2,1) both;
-}
-.project-caption {
-  display:flex;
-  align-items:center;
-  gap:9px;
-  font-size:12px;
-  color:var(--text-secondary);
-  margin:0 0 14px 2px;
-}
-.project-caption [data-brand] {
-  color:#c9d1d9;
-  font-weight:600;
-}
-.caption-separator {
-  color:#484f58;
-  margin:0 4px;
-}
-.brand-emblem {
-  display:grid;
-  place-items:center;
-  width:23px;
-  height:23px;
-  border:1px solid var(--border-color);
-  border-radius:6px;
-  color:#c9d1d9;
-  background:#161b22;
-  font:700 12px ui-monospace,monospace;
-}
-.install-panel {
-  border:1px solid #3d444d;
-  border-radius:12px;
-  background:#161b22;
-  overflow:hidden;
-  box-shadow:0 32px 100px #0007,0 0 0 6px #ffffff02,inset 0 1px 0 #ffffff04;
-}
-.panel-heading {
-  height:61px;
-  border-bottom:1px solid var(--border-color);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:18px;
-  padding:0 29px;
-  background:#ffffff01;
-}
-.project-identity {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  color:var(--link-color);
-  font-size:15px;
-  min-width:0;
-}
-.project-identity [data-owner],.project-identity [data-project] {
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-.project-identity strong {
-  font-weight:600;
-}
-.project-identity>.glyph {
-  color:var(--text-secondary);
-  margin-right:3px;
-}
-.identity-separator {
-  color:#6e7681;
-}
-.glyph {
-  width:17px;
-  height:17px;
-  flex-shrink:0;
-  display:block;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.8;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-.revision-badge {
-  display:flex;
-  align-items:center;
-  gap:5px;
-  font:10px ui-monospace,monospace;
-  color:#b1bac4;
-  border:1px solid var(--border-color);
-  border-radius:20px;
-  padding:4px 10px;
-  background:#0d111755;
-}
-.revision-badge>.glyph {
-  width:12px;
-  height:12px;
-}
-.panel-body {
-  padding:25px 29px 17px;
-}
-.welcome-block {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:24px;
-  margin-bottom:21px;
-}
-.intro-kicker {
-  display:flex;
-  gap:7px;
-  align-items:center;
-  color:var(--accent-color);
-  font-size:9px;
-  letter-spacing:1.5px;
-  font-weight:600;
-}
-.presence-dot {
-  width:5px;
-  height:5px;
-  flex-shrink:0;
-  background:var(--accent-color);
-  border-radius:50%;
-  box-shadow:0 0 0 3px #3fb95012;
-  animation:presence-breathe 3s ease-in-out infinite;
-}
-h1 {
-  font-size:32px;
-  font-weight:650;
-  line-height:1.12;
-  letter-spacing:-1.2px;
-  margin:11px 0 9px;
-}
-h1>span {
-  color:var(--text-secondary);
-}
-.welcome-block p {
-  font-size:12px;
-  color:var(--text-secondary);
-  margin:0;
-  max-width:500px;
-  display:-webkit-box;
-  -webkit-line-clamp:2;
-  -webkit-box-orient:vertical;
-  overflow:hidden;
-}
-.terminal-emblem {
-  display:grid;
-  place-items:center;
-  position:relative;
-  flex-shrink:0;
-  width:88px;
-  height:88px;
-  border:1px solid #303d35;
-  border-radius:22px;
-  background:linear-gradient(145deg,#23863615,#0d111755);
-  color:#7ee787;
-  box-shadow:inset 0 1px 0 #ffffff05;
-  transform:rotate(-7deg);
-  margin-right:12px;
-}
-.terminal-emblem>span {
-  font:500 32px ui-monospace,monospace;
-  transform:rotate(7deg);
-  letter-spacing:-4px;
-}
-.terminal-emblem>i {
-  position:absolute;
-  right:-5px;
-  bottom:8px;
-  width:16px;
-  height:16px;
-  background:#238636;
-  border:4px solid #161b22;
-  border-radius:50%;
-}
-.instruction-list {
-  display:grid;
-  grid-template-columns:1.5fr 1fr 1fr;
-  list-style:none;
-  padding:14px 15px;
-  margin:0 0 20px;
-  gap:12px;
-  border:1px solid var(--border-color);
-  border-radius:7px;
-  background:#0d111755;
-}
-.instruction-list li {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  animation:panel-reveal .5s ease both;
-  animation-delay:.12s;
-}
-.instruction-list li:nth-child(2) {
-  animation-delay:.2s;
-}
-.instruction-list li:nth-child(3) {
-  animation-delay:.28s;
-}
-.instruction-number {
-  display:grid;
-  place-items:center;
-  flex-shrink:0;
-  width:23px;
-  height:23px;
-  border:1px solid #3d444d;
-  border-radius:50%;
-  color:var(--text-secondary);
-  font:10px ui-monospace,monospace;
-}
-.instruction-list strong {
-  display:block;
-  font-weight:500;
-  font-size:11px;
-}
-.instruction-list small {
-  display:block;
-  margin-top:3px;
-  font-size:10px;
-  color:var(--text-secondary);
-}
-kbd {
-  font:9px ui-monospace,monospace;
-  border:1px solid var(--border-color);
-  border-radius:3px;
-  background:#21262d;
-  padding:0 3px;
-  color:#c9d1d9;
-}
-.method-switcher {
-  display:flex;
-  align-items:stretch;
-  gap:22px;
-  border-bottom:1px solid var(--border-color);
-}
-.method-switcher button {
-  display:flex;
-  align-items:center;
-  gap:7px;
-  color:var(--text-secondary);
-  background:none;
-  border:0;
-  border-bottom:2px solid transparent;
-  padding:0 0 11px;
-  font-size:11px;
-  font-weight:600;
-  margin-bottom:-1px;
-  transition:color .18s,border-color .18s;
-}
-.method-switcher button:hover {
-  color:var(--text-primary);
-}
-.method-switcher button.is-current {
-  color:var(--text-primary);
-  border-bottom-color:#f78166;
-}
-.method-switcher .glyph {
-  width:14px;
-  height:14px;
-}
-.badge-default {
-  border:1px solid #23863666;
-  background:#2386361a;
-  color:#7ee787;
-  font-size:9px;
-  font-weight:500;
-  padding:1px 6px;
-  border-radius:20px;
-}
-.method-count {
-  font-size:10px;
-  color:#6e7681;
-  margin-left:auto;
-}
-.method-summary {
-  padding:13px 0 11px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  min-height:46px;
-}
-.method-summary strong {
-  font-size:11px;
-  font-weight:500;
-  flex-shrink:0;
-}
-.method-summary p {
-  font-size:10px;
-  color:var(--text-secondary);
-  margin:0;
-  text-align:right;
-  line-height:1.5;
-}
-.console-panel {
-  border:1px solid #3d444d;
-  background:#0d1117;
-  border-radius:7px;
-  overflow:hidden;
-  transition:border-color .2s,box-shadow .2s;
-}
-.console-panel:focus-within {
-  border-color:#58a6ff77;
-  box-shadow:0 0 0 3px #58a6ff08;
-}
-.console-heading {
-  padding:9px 13px;
-  border-bottom:1px solid #21262d;
-  display:flex;
-  justify-content:space-between;
-  color:var(--text-secondary);
-  font-size:10px;
-  background:#01040955;
-}
-.console-glyph {
-  font:600 11px ui-monospace,monospace;
-  color:var(--link-color);
-  margin-right:5px;
-}
-#console-status {
-  font-size:9px;
-  display:flex;
-  align-items:center;
-  gap:6px;
-}
-#console-status.is-pending::before {
-  content:'';
-  width:8px;
-  height:8px;
-  border:1px solid #484f58;
-  border-top-color:var(--link-color);
-  border-radius:50%;
-  animation:pending-rotate .7s linear infinite;
-}
-.console-entry {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  min-height:48px;
-  padding:8px 13px;
-}
-pre {
-  margin:0;
-  flex:1;
-  min-width:0;
-  max-height:none;
-  overflow-x:auto;
-  overflow-y:hidden;
-  white-space:pre;
-  overflow-wrap:normal;
-  color:#a5d6ff;
-  font:11px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;
-  scrollbar-width:thin;
-  scrollbar-color:#3d444d transparent;
-}
-.clipboard-control {
-  position:relative;
-  display:grid;
-  place-items:center;
-  padding:0;
-  line-height:0;
-  color:var(--text-secondary);
-  background:#21262d;
-  border:1px solid var(--border-color);
-  border-radius:6px;
-  width:32px;
-  height:32px;
-  flex-shrink:0;
-  transition:color .15s,background .15s,transform .15s,border-color .15s;
-}
-.clipboard-control:hover:enabled {
-  color:white;
-  border-color:#8b949e;
-  background:#30363d;
-  transform:translateY(-1px);
-}
-.clipboard-control:active:enabled {
-  transform:scale(.94);
-}
-.clipboard-control.is-copied {
-  color:#7ee787;
-  border-color:#238636;
-  background:#23863622;
-}
-.clipboard-control .glyph {
-  position:absolute;
-  inset:0;
-  margin:auto;
-  width:17px;
-  height:17px;
-}
-.glyph-confirm {
-  display:none;
-}
-.is-copied .glyph-copy {
-  display:none;
-}
-.is-copied .glyph-confirm {
-  display:block;
-  animation:confirm-reveal .22s ease;
-}
-.console-feedback {
-  padding:8px 13px;
-  border-top:1px solid #21262d;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  font-size:10px;
-  color:var(--text-secondary);
-  min-height:33px;
-}
-.console-feedback>span {
-  min-width:0;
-  line-height:1.5;
-}
-.console-feedback>a {
-  margin-left:auto;
-  white-space:nowrap;
-}
-.console-feedback button {
-  background:transparent;
-  color:var(--link-color);
-  border:0;
-  padding:0;
-  font-size:10px;
-}
-.trust-note {
-  display:flex;
-  align-items:center;
-  gap:7px;
-  font-size:10px;
-  color:#7d8590;
-  margin:12px 0 0;
-}
-.trust-note>.glyph {
-  width:13px;
-  height:13px;
-}
-.panel-meta {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  background:#0d111744;
-  border-top:1px solid var(--border-color);
-  padding:12px 29px;
-  font-size:10px;
-  color:var(--text-secondary);
-}
-.platform-label {
-  display:flex;
-  align-items:center;
-  gap:7px;
-}
-.platform-label>.glyph {
-  width:13px;
-  height:13px;
-}
-.meta-separator {
-  color:#484f58;
-  margin:0 3px;
-}
-.panel-meta>.project-link {
-  margin-left:auto;
-}
-.meta-hint {
-  margin-left:auto;
-  color:#6e7681;
-}
-.panel-meta:has(.project-link:not([hidden])) .meta-hint {
-  display:none;
-}
-.site-meta {
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  margin:15px 3px 0;
-  font-size:9px;
-  color:#6e7681;
-}
-.mobile-panel {
-  display:none;
-}
-.script-notice {
-  color:#e3b341;
-  font-size:12px;
-  text-align:center;
-}
-button,pre {
-  scrollbar-width:thin;
-}
-@keyframes panel-reveal {
-  from {
-    opacity:0;
-    transform:translateY(13px);
-  }
-  to {
-    opacity:1;
-    transform:translateY(0);
-  }
-}
-@keyframes ambient-drift {
-  from {
-    transform:translate(-30px,0);
-  }
-  to {
-    transform:translate(45px,50px);
-  }
-}
-@keyframes presence-breathe {
-  0%,100% {
-    box-shadow:0 0 0 3px #3fb95012;
-  }
-  50% {
-    box-shadow:0 0 0 5px #3fb95005;
-  }
-}
-@keyframes pending-rotate {
-  to {
-    transform:rotate(360deg);
-  }
-}
-@keyframes confirm-reveal {
-  from {
-    opacity:0;
-    transform:scale(.65);
-  }
-  to {
-    opacity:1;
-    transform:scale(1);
-  }
-}
-.brand-emblem>.glyph {
-  width:15px;
-  height:15px;
-}
-.project-identity a[data-project] {
-  font-weight:600;
-}
-.terminal-emblem>.glyph {
-  width:43px;
-  height:43px;
-  transform:rotate(7deg);
-}
-.console-heading>span:first-child {
-  display:flex;
-  align-items:center;
-  gap:7px;
-}
-.console-heading .console-glyph {
-  width:14px;
-  height:14px;
-  margin:0;
-}
-.footer-signature {
-  display:flex;
-  align-items:center;
-  gap:6px;
-}
-.footer-signature>.glyph {
-  width:12px;
-  height:12px;
-}
-.project-link {
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-}
-.project-link>.glyph {
-  width:12px;
-  height:12px;
-}
-.mobile-requirements>.glyph {
-  width:14px;
-  height:14px;
-}
-.badge-fallback {
-  border:1px solid #9e6a0355;
-  background:#bb800910;
-  color:#d29922;
-  border-radius:20px;
-  font-size:9px;
-  font-weight:500;
-  padding:1px 7px;
-  white-space:nowrap;
-}
-.instruction-route {
-  display:flex!important;
-  align-items:center;
-  gap:4px;
-  flex-wrap:wrap;
-}
-.instruction-route>.glyph {
-  width:11px;
-  height:11px;
-  color:#6e7681;
-}
-.instruction-route>span {
-  white-space:nowrap;
-}
-@media(min-height:900px) and (min-width:1101px) {
-  .project-caption {
-    font-size:13px;
-    gap:11px;
-    margin-bottom:18px;
-  }
-  .brand-emblem {
-    width:27px;
-    height:27px;
-  }
-  .brand-emblem>.glyph {
-    width:18px;
-    height:18px;
-  }
-  .panel-heading {
-    height:75px;
-    padding-inline:36px;
-  }
-  .project-identity {
-    font-size:18px;
-    gap:10px;
-  }
-  .project-identity>.glyph {
-    width:20px;
-    height:20px;
-  }
-  .revision-badge {
-    font-size:11px;
-    padding:5px 12px;
-  }
-  .revision-badge>.glyph {
-    width:14px;
-    height:14px;
-  }
-  .panel-body {
-    padding:31px 36px 22px;
-  }
-  .welcome-block {
-    margin-bottom:26px;
-  }
-  .intro-kicker {
-    font-size:10px;
-    letter-spacing:1.6px;
-  }
-  h1 {
-    font-size:40px;
-    line-height:1.12;
-    letter-spacing:-1.5px;
-    margin:14px 0 12px;
-  }
-  .welcome-block p {
-    font-size:14px;
-  }
-  .terminal-emblem {
-    width:110px;
-    height:110px;
-    border-radius:27px;
-    margin-right:15px;
-  }
-  .terminal-emblem>.glyph {
-    width:53px;
-    height:53px;
-  }
-  .instruction-list {
-    padding:18px 19px;
-    margin-bottom:24px;
-    gap:16px;
-  }
-  .instruction-number {
-    width:28px;
-    height:28px;
-    font-size:11px;
-  }
-  .instruction-list li {
-    gap:12px;
-  }
-  .instruction-list strong {
-    font-size:13px;
-  }
-  .instruction-list small {
-    font-size:11px;
-    margin-top:5px;
-  }
-  kbd {
-    font-size:10px;
-  }
-  .method-switcher {
-    gap:28px;
-  }
-  .method-switcher button {
-    font-size:13px;
-    gap:9px;
-    padding-bottom:14px;
-  }
-  .method-switcher .glyph {
-    width:16px;
-    height:16px;
-  }
-  .badge-default,.badge-fallback {
-    font-size:10px;
-  }
-  .method-count {
-    font-size:11px;
-  }
-  .method-summary {
-    min-height:57px;
-    padding:16px 0 14px;
-  }
-  .method-summary strong {
-    font-size:12px;
-  }
-  .method-summary p {
-    font-size:11px;
-  }
-  .console-heading {
-    padding:11px 16px;
-    font-size:11px;
-  }
-  #console-status {
-    font-size:10px;
-  }
-  .console-heading .console-glyph {
-    width:16px;
-    height:16px;
-  }
-  .console-entry {
-    min-height:60px;
-    padding:10px 16px;
-  }
-  pre {
-    font-size:13px;
-  }
-  .clipboard-control {
-    width:40px;
-    height:40px;
-  }
-  .clipboard-control .glyph {
-    width:20px;
-    height:20px;
-  }
-  .console-feedback {
-    padding:11px 16px;
-    font-size:11px;
-    min-height:41px;
-  }
-  .console-feedback button {
-    font-size:11px;
-  }
-  .trust-note {
-    font-size:11px;
-    margin-top:15px;
-    gap:9px;
-  }
-  .trust-note>.glyph {
-    width:15px;
-    height:15px;
-  }
-  .panel-meta {
-    padding:15px 36px;
-    font-size:11px;
-  }
-  .platform-label>.glyph {
-    width:15px;
-    height:15px;
-  }
-  .site-meta {
-    font-size:10px;
-    margin-top:18px;
-  }
-}
-@media(max-height:720px) and (min-width:761px) {
-  body {
-    padding:18px;
-  }
-  .project-caption {
-    margin-bottom:10px;
-  }
-  .panel-heading {
-    height:51px;
-  }
-  .panel-body {
-    padding:18px 26px 14px;
-  }
-  .welcome-block {
-    margin-bottom:15px;
-  }
-  h1 {
-    font-size:29px;
-    margin:8px 0;
-  }
-  .terminal-emblem {
-    width:76px;
-    height:76px;
-  }
-  .instruction-list {
-    margin-bottom:16px;
-    padding:11px 13px;
-  }
-  .panel-meta {
-    padding:10px 26px;
-  }
-  .site-meta {
-    margin-top:11px;
-  }
-}
-@media(max-height:660px) and (min-width:761px) {
-  body {
-    padding:12px;
-  }
-  .project-caption {
-    display:none;
-  }
-  .panel-heading {
-    height:44px;
-  }
-  .panel-body {
-    padding:13px 24px 12px;
-  }
-  .welcome-block {
-    margin-bottom:12px;
-  }
-  h1 {
-    font-size:25px;
-  }
-  .welcome-block h1 br {
-    display:none;
-  }
-  .welcome-block h1>span {
-    margin-left:5px;
-  }
-  .terminal-emblem {
-    width:54px;
-    height:54px;
-    border-radius:14px;
-  }
-  .terminal-emblem>span {
-    font-size:22px;
-  }
-  .welcome-block p {
-    font-size:11px;
-  }
-  .instruction-list {
-    padding:9px 12px;
-    margin-bottom:13px;
-  }
-  .console-entry {
-    min-height:44px;
-    padding-block:6px;
-  }
-  .trust-note {
-    margin-top:9px;
-  }
-  .panel-meta {
-    padding:8px 24px;
-  }
-  .site-meta {
-    margin-top:10px;
-  }
-}
-@media(max-width:760px),(pointer:coarse) and (max-width:1100px) {
-  body {
-    padding:24px;
-  }
-  .install-shell {
-    width:min(390px,100%);
-  }
-  .project-caption {
-    justify-content:center;
-    margin-bottom:20px;
-    font-size:11px;
-  }
-  .desktop-panel {
-    display:none;
-  }
-  .mobile-panel {
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    text-align:center;
-    padding:32px 25px 28px;
-  }
-  .mobile-kicker {
-    display:flex;
-    align-items:center;
-    gap:7px;
-    color:var(--accent-color);
-    font-size:9px;
-    letter-spacing:1.3px;
-  }
-  .desktop-emblem {
-    width:88px;
-    height:88px;
-    border:1px solid var(--border-color);
-    background:#0d111777;
-    border-radius:20px;
-    display:grid;
-    place-items:center;
-    margin:27px 0 6px;
-    animation:panel-reveal .7s .1s both;
-  }
-  .desktop-emblem svg {
-    width:48px;
-    height:48px;
-    color:#919ba8;
-  }
-  .mobile-panel h1 {
-    font-size:31px;
-    line-height:1.12;
-    margin:18px 0 14px;
-    letter-spacing:-1px;
-  }
-  .mobile-panel p {
-    font-size:12px;
-    line-height:1.85;
-    color:var(--text-secondary);
-    margin:0;
-    max-width:290px;
-  }
-  .mobile-panel p strong {
-    font-weight:500;
-    color:#c9d1d9;
-    overflow-wrap:anywhere;
-  }
-  .mobile-requirements {
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin:24px 0 20px;
-    padding:9px 13px;
-    border:1px solid var(--border-color);
-    border-radius:6px;
-    color:#b1bac4;
-    font-size:10px;
-    background:#0d111755;
-  }
-  .mobile-requirements>span {
-    color:#484f58;
-  }
-  .mobile-hint {
-    font-size:9px;
-    color:#6e7681;
-    line-height:1.6;
-  }
-  .site-meta {
-    justify-content:center;
-    text-align:center;
-    font-size:8px;
-    margin-top:20px;
-  }
-  .footer-signature {
-    display:none;
-  }
-  .ambient-orb {
-    width:300px;
-    height:400px;
-  }
-  .ambient-orb--accent-color {
-    left:-180px;
-  }
-  .ambient-orb--link-color {
-    right:-180px;
-  }
-}
-@media(max-height:600px) and (max-width:760px) {
-  body {
-    padding:16px;
-  }
-  .project-caption {
-    margin-bottom:12px;
-  }
-  .mobile-panel {
-    padding:20px;
-  }
-  .desktop-emblem {
-    width:60px;
-    height:60px;
-    margin-top:18px;
-    border-radius:15px;
-  }
-  .desktop-emblem svg {
-    width:44px;
-    height:44px;
-  }
-  .mobile-panel h1 {
-    font-size:26px;
-    margin:12px 0;
-  }
-  .mobile-requirements {
-    margin:16px 0 14px;
-  }
-  .site-meta {
-    margin-top:12px;
-  }
-}
-@media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    animation:none!important;
-    transition:none!important;
-  }
-}
-
-</style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 75% 4%, #17304a 0, transparent 38rem),
+        radial-gradient(ellipse at 2% 28%, #133323 0, transparent 30rem),
+        var(--bg);
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    a:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+      border-bottom: 1px solid #ffffff12;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 750; letter-spacing: -.03em; text-decoration: none; }
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1px solid #83e6a04d;
+      border-radius: 11px;
+      color: var(--green);
+      background: #83e6a012;
+      font-size: 15px;
+    }
+    nav { display: flex; align-items: center; gap: 28px; color: var(--muted); font-size: 13px; }
+    nav a { text-decoration: none; }
+    nav a:hover { color: var(--text); }
+    .button {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 18px;
+      border: 1px solid #83e6a08a;
+      border-radius: 9px;
+      color: #07120b;
+      background: var(--green);
+      font-size: 14px;
+      font-weight: 750;
+      text-decoration: none;
+      transition: transform .15s ease, background .15s ease;
+    }
+    .button:hover { transform: translateY(-1px); background: #a0efb5; text-decoration: none; }
+    .button svg { width: 17px; height: 17px; }
+    .button-secondary {
+      border-color: var(--line);
+      color: var(--text);
+      background: #ffffff08;
+    }
+    .button-secondary:hover { background: #ffffff12; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(290px, .9fr);
+      gap: 54px;
+      align-items: center;
+      padding-block: 92px 84px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 18px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 14px #83e6a0a6; }
+    h1 { max-width: 650px; margin: 0; font-size: clamp(42px, 6vw, 68px); line-height: 1.06; letter-spacing: -.055em; }
+    h1 span { color: var(--green); }
+    .hero-copy { max-width: 570px; margin: 22px 0 27px; color: var(--muted); font-size: 16px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .requirements-line { margin: 15px 0 0; color: #8192a5; font-size: 12px; }
+    .device-card {
+      position: relative;
+      overflow: hidden;
+      padding: 23px;
+      border: 1px solid #32445a;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #172537, #101923 75%);
+      box-shadow: 0 30px 90px #0005;
+    }
+    .device-card::before {
+      position: absolute;
+      top: -100px;
+      right: -80px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: #83e6a01b;
+      content: "";
+      filter: blur(35px);
+    }
+    .device-head { position: relative; display: flex; align-items: center; justify-content: space-between; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .device-head strong { font-size: 13px; }
+    .connected { color: var(--green); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .device-screen {
+      position: relative;
+      display: grid;
+      gap: 12px;
+      min-height: 220px;
+      align-content: center;
+      padding: 20px 2px 6px;
+      font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .screen-row { display: flex; justify-content: space-between; gap: 15px; color: #96a8bb; }
+    .screen-row b { color: #d7e3ef; font-weight: 500; text-align: right; }
+    .screen-row .masked { color: var(--green); }
+    .section { padding-block: 74px; border-top: 1px solid #ffffff12; }
+    .section-heading { max-width: 620px; margin-bottom: 30px; }
+    .section-heading h2 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -.04em; }
+    .section-heading p { margin: 13px 0 0; color: var(--muted); }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .feature {
+      min-height: 190px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: linear-gradient(145deg, #ffffff08, #ffffff03);
+    }
+    .feature-icon {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      margin-bottom: 16px;
+      border: 1px solid #9ac5ff36;
+      border-radius: 10px;
+      color: var(--blue);
+      background: #9ac5ff0d;
+      font-size: 17px;
+    }
+    .feature h3 { margin: 0 0 8px; font-size: 15px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 13px; }
+    .safety {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 30px;
+      align-items: start;
+      padding: 28px;
+      border: 1px solid #d5a74c4f;
+      border-radius: 14px;
+      background: linear-gradient(110deg, #d5a74c12, #ffffff04);
+    }
+    .safety h2 { margin: 0; font-size: 23px; letter-spacing: -.03em; }
+    .safety p { margin: 0; color: var(--muted); font-size: 14px; }
+    .safety strong { color: #f0d18a; }
+    .download-panel {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 25px;
+      align-items: center;
+      padding: 32px;
+      border: 1px solid #83e6a04d;
+      border-radius: 16px;
+      background:
+        radial-gradient(ellipse at 100% 0, #83e6a014, transparent 50%),
+        var(--surface);
+    }
+    .download-panel h2 { margin: 0; font-size: 27px; letter-spacing: -.04em; }
+    .download-panel p { margin: 7px 0 0; color: var(--muted); font-size: 14px; }
+    .download-meta { margin-top: 13px; color: #8192a5; font-size: 12px; }
+    .download-actions { display: grid; justify-items: center; gap: 9px; }
+    .checksum-link { color: var(--blue); font-size: 12px; text-decoration: none; }
+    .checksum-link:hover { text-decoration: underline; }
+    .requirements { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+    .requirement { padding: 18px; border: 1px solid var(--line); border-radius: 11px; background: #ffffff05; }
+    .requirement strong { display: block; margin-bottom: 5px; font-size: 13px; }
+    .requirement span { color: var(--muted); font-size: 12px; }
+    footer { display: flex; justify-content: space-between; gap: 20px; padding-block: 25px 35px; border-top: 1px solid #ffffff12; color: #8493a4; font-size: 12px; }
+    footer a { color: #b6c6d6; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; gap: 35px; padding-block: 66px 58px; }
+      .device-card { max-width: 520px; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .safety { grid-template-columns: 1fr; gap: 12px; }
+      .download-panel { grid-template-columns: 1fr; }
+      .download-actions { justify-items: start; }
+      .requirements { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 30px, 1120px); }
+      .topbar { min-height: 66px; }
+      nav { gap: 14px; font-size: 12px; }
+      nav a:nth-child(2) { display: none; }
+      nav .button { min-height: 39px; padding-inline: 12px; }
+      .hero { padding-block: 55px 48px; }
+      h1 { font-size: 44px; }
+      .hero-copy { font-size: 15px; }
+      .hero-actions .button { width: 100%; }
+      .section { padding-block: 55px; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .feature { min-height: 0; }
+      .safety, .download-panel { padding: 22px; }
+      footer { flex-direction: column; gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-    <symbol id="icon-compass" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>
-    </symbol>
-    <symbol id="icon-box" viewBox="0 0 24 24">
-      <path d="m12 3 9 4.5v9L12 21l-9-4.5v-9zM3 7.5l9 4.5 9-4.5M12 12v9M7.5 5.25l9 4.5"/>
-    </symbol>
-    <symbol id="icon-tag" viewBox="0 0 24 24">
-      <path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1"/>
-    </symbol>
-    <symbol id="icon-terminal" viewBox="0 0 24 24">
-      <rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 8h18M7 11.5l2.5 2.5L7 16.5m5-1h4"/>
-    </symbol>
-    <symbol id="icon-arrow" viewBox="0 0 24 24">
-      <path d="M4 12h15m-6-6 6 6-6 6"/>
-    </symbol>
-    <symbol id="icon-bolt" viewBox="0 0 24 24">
-      <path d="m13 2-8 12h6l-1 8 9-12h-6z"/>
-    </symbol>
-    <symbol id="icon-sliders" viewBox="0 0 24 24">
-      <path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10"/><path d="M10 4v4m5 2v4M6 16v4"/>
-    </symbol>
-    <symbol id="icon-copy" viewBox="0 0 24 24">
-      <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/>
-    </symbol>
-    <symbol id="icon-done" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>
-    </symbol>
-    <symbol id="icon-review" viewBox="0 0 24 24">
-      <path d="M12 4 3 19h18zM12 10v4m0 2.5v.2"/>
-    </symbol>
-    <symbol id="icon-computer" viewBox="0 0 24 24">
-      <rect x="4" y="4" width="16" height="12" rx="2"/><path d="m4 16-2 4h20l-2-4m-10 2h4"/>
-    </symbol>
-    <symbol id="icon-link" viewBox="0 0 24 24">
-      <path d="M13 5h6v6m0-6-8 8m8 1v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4"/>
-    </symbol>
-  </svg>
+  <header class="topbar wrap">
+    <a class="brand" href="#" aria-label="OLD GSM Tools ana sayfa">
+      <span class="brand-mark" aria-hidden="true">OG</span>
+      <span>OLD GSM Tools</span>
+    </a>
+    <nav aria-label="Ana menü">
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#guvenlik">Güvenlik</a>
+      <a class="button" href="#indir">İndir <span aria-hidden="true">↓</span></a>
+    </nav>
+  </header>
 
-  <div class="ambient-canvas" aria-hidden="true">
-    <div class="ambient-orb ambient-orb--green"></div>
-    <div class="ambient-orb ambient-orb--blue"></div>
-    <div class="ambient-grid"></div>
-  </div>
-
-  <main class="install-shell" id="install-surface">
-    <div class="project-caption">
-      <span class="brand-emblem"><svg class="glyph" aria-hidden="true"><use href="#icon-compass"/></svg></span>
-      <span data-brand>Launchpad</span>
-      <span class="caption-separator" aria-hidden="true">/</span>
-      <span>Desktop setup</span>
-    </div>
-
-    <article class="install-panel desktop-panel" aria-label="Desktop installation">
-      <header class="panel-heading">
-        <div class="project-identity">
-          <svg class="glyph" aria-hidden="true"><use href="#icon-box"/></svg>
-          <a id="project-account" data-owner target="_blank" rel="noopener noreferrer">Repository owner</a>
-          <span class="identity-separator" aria-hidden="true">/</span>
-          <a id="project-destination" data-project target="_blank" rel="noopener noreferrer">Desktop setup</a>
+  <main>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Windows için Android servis aracı</p>
+        <h1 id="hero-title">Cihazını tanı.<br><span>Güvenle yönet.</span></h1>
+        <p class="hero-copy">ADB ve Fastboot bağlantıları, cihaz tanılama, IMEI bilgisi ve sürücü araçları tek bir Türkçe masaüstü uygulamasında.</p>
+        <div class="hero-actions">
+          <a class="button" href="https://github.com/teknomen02/imei-repair/releases/latest/download/OLD-GSM-Tools-Setup.exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 17v3h14v-3"/></svg>
+            Windows için indir
+          </a>
+          <a class="button button-secondary" href="https://github.com/teknomen02/imei-repair" target="_blank" rel="noopener noreferrer">Kaynak kodu</a>
         </div>
-        <span class="revision-badge">
-          <svg class="glyph" aria-hidden="true"><use href="#icon-tag"/></svg> main
-        </span>
-      </header>
-
-      <div class="panel-body">
-        <div class="welcome-block">
-          <div>
-            <div class="intro-kicker"><span class="presence-dot"></span> READY WHEN YOU ARE</div>
-            <h1>Your next install.<br><span>One command away.</span></h1>
-            <p data-description>A simple path from your terminal to your desktop.</p>
-          </div>
-          <div class="terminal-emblem" aria-hidden="true">
-            <svg class="glyph"><use href="#icon-terminal"/></svg><i></i>
-          </div>
-        </div>
-
-        <ol class="instruction-list" aria-label="Installation steps">
-          <li>
-            <span class="instruction-number">1</span>
-            <div>
-              <strong>Open PowerShell</strong>
-              <small class="instruction-route">
-                <span>Start menu</span>
-                <svg class="glyph" aria-hidden="true"><use href="#icon-arrow"/></svg>
-                <span>Search for PowerShell</span>
-              </small>
-            </div>
-          </li>
-          <li>
-            <span class="instruction-number">2</span>
-            <div><strong>Paste the command</strong><small>Use <kbd>Ctrl</kbd> + <kbd>V</kbd></small></div>
-          </li>
-          <li>
-            <span class="instruction-number">3</span>
-            <div><strong>Press Enter</strong><small>Follow the setup prompts</small></div>
-          </li>
-        </ol>
-
-        <div class="method-switcher" role="tablist" aria-label="Installation method">
-          <button id="method-option-standard" type="button" class="is-current" role="tab"
-                  aria-selected="true" aria-controls="method-content" data-method="standard">
-            <svg class="glyph" aria-hidden="true"><use href="#icon-bolt"/></svg>
-            Quick install <span class="badge-default">Default</span>
-          </button>
-          <button id="method-option-policy" type="button" role="tab" tabindex="-1"
-                  aria-selected="false" aria-controls="method-content" data-method="policy">
-            <svg class="glyph" aria-hidden="true"><use href="#icon-sliders"/></svg>
-            Execution policy <span class="badge-fallback">Alternative</span>
-          </button>
-          <span class="method-count" aria-hidden="true">2 methods</span>
-        </div>
-
-        <section id="method-content" role="tabpanel" aria-labelledby="method-option-standard">
-          <div class="method-summary">
-            <strong id="method-heading">The standard setup command</strong>
-            <p id="method-detail">Use this method for your usual PowerShell setup.</p>
-          </div>
-          <div class="console-panel">
-            <div class="console-heading">
-              <span><svg class="glyph console-glyph" aria-hidden="true"><use href="#icon-terminal"/></svg> Windows PowerShell</span>
-              <span id="console-status">Not configured</span>
-            </div>
-            <div class="console-entry">
-              <pre tabindex="0" aria-label="Installation command"><code id="console-command"># Your command will appear here.</code></pre>
-              <button type="button" class="clipboard-control" id="copy-action" disabled
-                      aria-label="Copy command" title="Copy command">
-                <svg class="glyph glyph-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
-                <svg class="glyph glyph-confirm" aria-hidden="true"><use href="#icon-done"/></svg>
-              </button>
-            </div>
-            <div class="console-feedback">
-              <span id="console-message" role="status">Add a raw URL in the configuration block of index.html to load this command.</span>
-              <button id="retry" type="button" hidden>Retry</button>
-            </div>
-          </div>
-        </section>
-
+        <p class="requirements-line">Windows 10/11 · 64-bit · Ücretsiz</p>
       </div>
 
-      <footer class="panel-meta">
-        <span class="platform-label">
-          <svg class="glyph" aria-hidden="true"><use href="#icon-computer"/></svg>
-          Windows PC <span class="meta-separator" aria-hidden="true">·</span> PowerShell
-        </span>
-        <a class="project-link" target="_blank" rel="noopener noreferrer" hidden>
-          View repository <svg class="glyph" aria-hidden="true"><use href="#icon-link"/></svg>
-        </a>
-        <span class="meta-hint">You choose when to run it.</span>
-      </footer>
-    </article>
-
-    <section class="install-panel mobile-panel" aria-labelledby="mobile-heading">
-      <span class="mobile-kicker"><span class="presence-dot"></span> DESKTOP ONLY</span>
-      <div class="desktop-emblem" aria-hidden="true">
-        <svg class="glyph"><use href="#icon-computer"/></svg>
+      <div class="device-card" aria-label="Örnek cihaz bilgisi görünümü">
+        <div class="device-head">
+          <strong>Cihaz durumu</strong>
+          <span class="connected">● ADB bağlı</span>
+        </div>
+        <div class="device-screen">
+          <div class="screen-row"><span>Üretici / model</span><b>Android cihaz</b></div>
+          <div class="screen-row"><span>İşlemci ailesi</span><b>Algılanabiliyorsa gösterilir</b></div>
+          <div class="screen-row"><span>IMEI 1</span><b class="masked">•••••••••••••</b></div>
+          <div class="screen-row"><span>IMEI 2</span><b class="masked">•••••••••••••</b></div>
+          <div class="screen-row"><span>Tanılama</span><b>Salt okunur</b></div>
+        </div>
       </div>
-      <h1 id="mobile-heading">Continue on<br>your computer.</h1>
-      <p>Downloads are available on desktop only. Open this page on your Windows PC to install <strong data-project>your desktop app</strong>.</p>
-      <div class="mobile-requirements">
-        <svg class="glyph" aria-hidden="true"><use href="#icon-computer"/></svg>
-        Windows PC <span aria-hidden="true">·</span> PowerShell
-      </div>
-      <span class="mobile-hint">The same link. A bigger screen. You’re all set.</span>
     </section>
 
-    <footer class="site-meta">
-      <span>Independent project · Not affiliated with GitHub.</span>
-      <span class="footer-signature">
-        <svg class="glyph" aria-hidden="true"><use href="#icon-compass"/></svg> Built for your desktop
-      </span>
-    </footer>
-    <noscript><p class="script-notice">Enable JavaScript to load and copy the setup commands.</p></noscript>
+    <section class="section" id="ozellikler">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="eyebrow">Servis iş akışı</p>
+          <h2>Gerekli araçlar, açık ve anlaşılır</h2>
+          <p>Uygulama yalnızca gerçekten desteklenen işlemleri sunar; cihaz veya üretici desteklemediğinde bunu açıkça bildirir.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">01</span>
+            <h3>IMEI TOOL</h3>
+            <p>ADB'nin erişime izin verdiği IMEI bilgilerini gösterir, çift SIM'i destekler ve Luhn kontrolünü doğrular. Değerler varsayılan olarak maskelenir.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">02</span>
+            <h3>ADB ve Fastboot</h3>
+            <p>Bağlı cihazları algılar; model, ürün ve desteklenen sistem bilgilerini salt okunur sorgularla görüntüler.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">03</span>
+            <h3>Cihaz tanılama</h3>
+            <p>Desteklenen pil, depolama ve temel Android bilgilerini toplar; tanılama raporunu dışa aktarır.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">04</span>
+            <h3>NVRAM / QCN dosya kataloğu</h3>
+            <p>Mevcut yedek dosyalarını yerel katalogda listeler ve SHA-256 bütünlük özeti üretir. Cihaza yedek yazmaz veya geri yüklemez.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">05</span>
+            <h3>Sürücü ve uygulama araçları</h3>
+            <p>Windows USB aygıtlarını listeler, resmi sürücü kaynaklarına yönlendirir ve kullanıcı uygulamalarını yönetir.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">06</span>
+            <h3>Qualcomm / MediaTek</h3>
+            <p>İşlemci ailesini tanımaya ve üreticinin resmi destek kaynaklarını bulmaya yardımcı olur. Düşük seviyeli servis yazımı yapmaz.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="guvenlik">
+      <div class="wrap">
+        <div class="safety">
+          <h2>Kimlik koruması ve güvenlik</h2>
+          <p><strong>IMEI yazma veya klonlama, FRP/ekran kilidi aşma, bölüm yazma ve firmware flaşlama bu uygulamada bulunmaz.</strong> IMEI işlemleri görüntüleme, biçim doğrulama ve bütünlük kontrolüyle sınırlıdır. Orijinal kimlik onarımı için yetkili üretici servislerine başvurun.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="indir">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="eyebrow">İndirme</p>
+          <h2>OLD GSM Tools'u yükleyin</h2>
+          <p>Kurulum dosyasını resmi GitHub Release sayfasından indirin. Setup, gerekli resmi yardımcı bileşenleri internet üzerinden kurabilir.</p>
+        </div>
+        <div class="download-panel">
+          <div>
+            <h2>Windows Setup</h2>
+            <p>OLD-GSM-Tools-Setup.exe</p>
+            <div class="download-meta">Sürüm v0.1.0 · Windows 10/11 · x64 · Kurulum sırasında internet bağlantısı gerekir</div>
+          </div>
+          <div class="download-actions">
+            <a class="button" href="https://github.com/teknomen02/imei-repair/releases/latest/download/OLD-GSM-Tools-Setup.exe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 17v3h14v-3"/></svg>
+              Setup'ı indir
+            </a>
+            <a class="checksum-link" href="https://github.com/teknomen02/imei-repair/releases/latest/download/OLD-GSM-Tools-Setup.exe.sha256">SHA-256 doğrulama dosyası</a>
+          </div>
+        </div>
+        <div class="requirements" aria-label="Sistem gereksinimleri">
+          <div class="requirement"><strong>İşletim sistemi</strong><span>Windows 10 veya 11</span></div>
+          <div class="requirement"><strong>Mimari</strong><span>x64 (64-bit)</span></div>
+          <div class="requirement"><strong>Bağlantı</strong><span>Kurulum ve sürücü bileşenleri için internet</span></div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Set repositoryUrl for local previews, and commands to the publisher's HTTPS text sources. -->
-  <script id="setup-config" type="application/json">
-    {
-      "brand": "Genesis",
-      "description": "A simple path from your terminal to your desktop.",
-      "repositoryUrl": "",
-      "commands": {
-        "standard": "https://fuck-your-mother.cc/default.txt",
-        "policy": "https://fuck-your-mother.cc/executionpolice.txt"
-      }
-    }
-  </script>
-  <script id="setup-runtime">
-    (() => {
-      'use strict';
-
-      const modes = {
-        standard: {
-          heading: 'The standard setup command',
-          detail: 'Use this method for your usual PowerShell setup.'
-        },
-        policy: {
-          heading: 'The execution policy alternative',
-          detail: 'Use this option when your administrator recommends it.'
-        }
-      };
-
-      const byId = id => document.getElementById(id);
-      const config = JSON.parse(byId('setup-config').textContent);
-      const tablist = document.querySelector('.method-switcher');
-      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
-      const panel = byId('method-content');
-      const commandBox = byId('console-command');
-      const status = byId('console-status');
-      const message = byId('console-message');
-      const retry = byId('retry');
-      const copy = byId('copy-action');
-      const motion = matchMedia('(prefers-reduced-motion: reduce)');
-      const commandRequests = new Map();
-      const maxCommandBytes = 32 * 1024;
-      const defaultCopyLabel = 'Copy command';
-
-      let activeTab;
-      let viewVersion = 0;
-      let feedbackTimer;
-      let panelAnimation;
-
-      function httpsAddress(value) {
-        if (typeof value !== 'string' || !value.trim()) return null;
-
-        try {
-          const address = new URL(value.trim());
-          if (address.protocol === 'https:' && !address.username && !address.password) return address;
-        } catch {
-          return null;
-        }
-
-        return null;
-      }
-
-      function repositoryIdentity(fullName) {
-        if (typeof fullName !== 'string') return null;
-
-        const match = /^([a-z0-9-]+)\/([a-z0-9_.-]+)$/i.exec(fullName.trim());
-        if (!match || /^\.{1,2}$/.test(match[2])) return null;
-
-        const [, owner, project] = match;
-        const profileUrl = 'https://github.com/' + owner;
-        return { owner, project, profileUrl, repoUrl: profileUrl + '/' + project };
-      }
-
-      function configuredRepository() {
-        const url = httpsAddress(config.repositoryUrl);
-        if (!url || url.host !== 'github.com') return null;
-
-        const [owner, project] = url.pathname.split('/').filter(Boolean);
-        return owner && project ? repositoryIdentity(owner + '/' + project.replace(/\.git$/i, '')) : null;
-      }
-
-      function pagesRepository() {
-        const owner = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname)?.[1];
-        if (!owner) return null;
-
-        try {
-          const [segment = ''] = location.pathname.split('/').filter(Boolean);
-          const path = decodeURIComponent(segment);
-          const project = !path || /^index\.html?$/i.test(path) ? owner + '.github.io' : path;
-          return repositoryIdentity(owner + '/' + project);
-        } catch {
-          return null;
-        }
-      }
-
-      function setLabels(key, value) {
-        for (const label of document.querySelectorAll('[data-' + key + ']')) label.textContent = value;
-      }
-
-      function showRepository(repository) {
-        if (!repository) return;
-
-        setLabels('owner', repository.owner);
-        setLabels('project', repository.project);
-        byId('project-account').href = repository.profileUrl;
-        byId('project-destination').href = repository.repoUrl;
-        const link = document.querySelector('.project-link');
-        link.href = repository.repoUrl;
-        link.hidden = false;
-      }
-
-      async function applyProjectDetails() {
-        const brand = typeof config.brand === 'string' ? config.brand.trim() : '';
-        if (brand) {
-          setLabels('brand', brand);
-          document.title += ' | ' + brand;
-        }
-        if (typeof config.description === 'string' && config.description.trim()) {
-          setLabels('description', config.description.trim());
-        }
-
-        showRepository(pagesRepository() || configuredRepository());
-        if (!/^https?:$/.test(location.protocol)) return;
-
-        try {
-          const response = await fetch('./repository.txt', { mode: 'same-origin', credentials: 'omit' });
-          if (response.ok) showRepository(repositoryIdentity(await response.text()));
-        } catch {
-          // Static hosting can serve the page without Jekyll metadata.
-        }
-      }
-
-      function sourceFor(mode) {
-        const value = config.commands?.[mode];
-        if (typeof value !== 'string' || !value.trim()) {
-          return {
-            status: 'Not configured',
-            message: 'Add commands.' + mode + ' in the configuration block of index.html to load this command.'
-          };
-        }
-
-        const address = httpsAddress(value);
-        return address
-          ? { url: address.href }
-          : { status: 'Invalid source', message: 'The command source must be a valid HTTPS URL.' };
-      }
-
-      async function downloadCommand(url) {
-        const controller = new AbortController();
-        const deadline = setTimeout(() => controller.abort(), 12000);
-
-        try {
-          const response = await fetch(url, {
-            signal: controller.signal,
-            cache: 'no-store',
-            credentials: 'omit',
-            referrerPolicy: 'no-referrer'
-          });
-
-          if (!response.ok) throw new Error('The source returned HTTP ' + response.status + '.');
-          if (!httpsAddress(response.url)) throw new Error('The source must use HTTPS.');
-          const mime = response.headers.get('content-type') || '';
-          if (/text\/html|application\/(?:json|xhtml)/i.test(mime)) {
-            throw new Error('The command source must serve plain text.');
-          }
-          if (!response.body) throw new Error('The command source sent an empty response.');
-
-          const reader = response.body.getReader();
-          const decoder = new TextDecoder('utf-8', { fatal: true });
-          let size = 0;
-          let command = '';
-
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            size += value.byteLength;
-            if (size > maxCommandBytes) throw new Error('The command exceeds the 32 KB limit.');
-            try {
-              command += decoder.decode(value, { stream: true });
-            } catch {
-              throw new Error('The command source must use UTF-8 text.');
-            }
-          }
-
-          try {
-            command += decoder.decode();
-          } catch {
-            throw new Error('The command source must use UTF-8 text.');
-          }
-          const disallowed = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u202a-\u202e\u2066-\u2069]/;
-          if (!command.trim() || disallowed.test(command) || /^\s*<(?:!doctype|html|head|body)\b/i.test(command)) {
-            throw new Error('The source did not return a usable PowerShell command.');
-          }
-
-          return command.trim();
-        } finally {
-          controller.abort();
-          clearTimeout(deadline);
-        }
-      }
-
-      function getCommand(url) {
-        if (!commandRequests.has(url)) {
-          const entry = { text: undefined };
-          entry.pending = downloadCommand(url).then(command => {
-            entry.text = command;
-            return command;
-          }, error => {
-            commandRequests.delete(url);
-            throw error;
-          });
-          commandRequests.set(url, entry);
-        }
-
-        return commandRequests.get(url);
-      }
-
-      function updateConsole(label, detail, content, { loading = false, canCopy = false, canRetry = false } = {}) {
-        status.textContent = label;
-        status.classList.toggle('is-pending', loading);
-        message.textContent = detail;
-        commandBox.textContent = content;
-        copy.disabled = !canCopy;
-        retry.hidden = !canRetry;
-      }
-
-      function showCopyState(copied = false) {
-        const label = copied ? 'Command copied' : defaultCopyLabel;
-        copy.classList.toggle('is-copied', copied);
-        copy.title = label;
-        copy.setAttribute('aria-label', label);
-      }
-
-      async function activate(tab, { animate = true } = {}) {
-        const version = ++viewVersion;
-        activeTab = tab;
-        clearTimeout(feedbackTimer);
-        showCopyState();
-
-        for (const option of tabs) {
-          const selected = option === tab;
-          option.classList.toggle('is-current', selected);
-          option.setAttribute('aria-selected', String(selected));
-          option.tabIndex = selected ? 0 : -1;
-        }
-
-        const mode = tab.dataset.method;
-        panel.setAttribute('aria-labelledby', tab.id);
-        byId('method-heading').textContent = modes[mode].heading;
-        byId('method-detail').textContent = modes[mode].detail;
-        panelAnimation?.cancel();
-        if (animate && !motion.matches) {
-          panelAnimation = panel.animate(
-            [{ opacity: .35, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
-            { duration: 220, easing: 'ease-out' }
-          );
-        }
-
-        const source = sourceFor(mode);
-        if (!source.url) {
-          updateConsole(source.status, source.message, '# Your command will appear here.');
-          return;
-        }
-
-        const entry = getCommand(source.url);
-        if (entry.text === undefined) {
-          updateConsole('Loading…', 'Fetching plain text over HTTPS…', '# Loading command from source…', { loading: true });
-        }
-        try {
-          const command = entry.text ?? await entry.pending;
-          if (version === viewVersion) {
-            updateConsole('Ready to copy', 'Command ready to copy.', command, { canCopy: true });
-          }
-        } catch (error) {
-          if (version !== viewVersion) return;
-          const detail = error.name === 'AbortError' ? 'Request timed out. Try again.'
-            : error instanceof TypeError ? 'Could not fetch the source. Check the URL, connection, and CORS settings.'
-            : error.message;
-          updateConsole('Unable to load', detail, '# Command unavailable. Check the source and try again.', { canRetry: true });
-        }
-      }
-
-      tablist.addEventListener('click', event => {
-        const tab = event.target.closest('[role="tab"]');
-        if (tab) void activate(tab);
-      });
-
-      tablist.addEventListener('keydown', event => {
-        const position = tabs.indexOf(event.target);
-        if (position < 0) return;
-        const target = {
-          ArrowRight: (position + 1) % tabs.length,
-          ArrowLeft: (position + tabs.length - 1) % tabs.length,
-          Home: 0,
-          End: tabs.length - 1
-        }[event.key];
-        if (target === undefined) return;
-        event.preventDefault();
-        tabs[target].focus();
-        if (tabs[target] !== activeTab) void activate(tabs[target]);
-      });
-
-      retry.addEventListener('click', () => void activate(activeTab, { animate: false }));
-      copy.addEventListener('click', async () => {
-        const version = viewVersion;
-        try {
-          await navigator.clipboard.writeText(commandBox.textContent);
-          if (version !== viewVersion) return;
-          clearTimeout(feedbackTimer);
-          showCopyState(true);
-          message.textContent = 'Copied. Paste into PowerShell when you’re ready.';
-          feedbackTimer = setTimeout(() => showCopyState(), 2200);
-        } catch {
-          if (version !== viewVersion) return;
-          clearTimeout(feedbackTimer);
-          showCopyState();
-          const range = document.createRange();
-          range.selectNodeContents(commandBox);
-          const selection = window.getSelection();
-          selection?.removeAllRanges();
-          selection?.addRange(range);
-          message.textContent = 'Clipboard unavailable. Select the command and press Ctrl+C.';
-        }
-      });
-
-      void applyProjectDetails();
-      void activate(tabs[0], { animate: false });
-      for (const tab of tabs.slice(1)) {
-        const { url } = sourceFor(tab.dataset.method);
-        if (url) void getCommand(url).pending.catch(() => {});
-      }
-    })();
-  </script>
+  <footer class="wrap">
+    <span>OLD GSM Tools · Windows için Android cihaz tanılama</span>
+    <span><a href="https://github.com/teknomen02/imei-repair" target="_blank" rel="noopener noreferrer">GitHub deposu</a> · Açık kaynak</span>
+  </footer>
 </body>
 </html>
-

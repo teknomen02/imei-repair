@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import hashlib
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
@@ -8,6 +9,7 @@ class FirmwareInspection:
     path: str
     format: str
     size_bytes: int
+    sha256: str
     entries: tuple[str, ...]
     warnings: tuple[str, ...]
 
@@ -20,6 +22,11 @@ def inspect_firmware(path: str) -> FirmwareInspection:
     suffix = firmware_path.suffix.lower()
     entries: tuple[str, ...] = ()
     warnings: list[str] = []
+    digest = hashlib.sha256()
+    with firmware_path.open("rb") as firmware_file:
+        for chunk in iter(lambda: firmware_file.read(1024 * 1024), b""):
+            digest.update(chunk)
+    sha256 = digest.hexdigest()
 
     if suffix == ".zip":
         try:
@@ -44,6 +51,7 @@ def inspect_firmware(path: str) -> FirmwareInspection:
         path=str(firmware_path),
         format=format_name,
         size_bytes=firmware_path.stat().st_size,
+        sha256=sha256,
         entries=entries,
         warnings=tuple(warnings),
     )

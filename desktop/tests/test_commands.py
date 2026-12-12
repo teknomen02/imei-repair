@@ -27,6 +27,8 @@ class CommandRunnerTests(unittest.TestCase):
         self.assertEqual(devices[0].identifier, "R58M123")
         self.assertEqual(devices[0].mode, DeviceMode.ADB)
         self.assertEqual(devices[0].state, "device")
+        self.assertEqual(devices[0].product, "test")
+        self.assertEqual(devices[0].model, "Test")
 
     def test_parse_fastboot_devices(self):
         output = "ABC123 fastboot\n"

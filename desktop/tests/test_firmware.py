@@ -1,3 +1,4 @@
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,6 +16,7 @@ class FirmwareInspectionTests(unittest.TestCase):
             inspection = inspect_firmware(str(path))
             self.assertEqual(inspection.format, "ZIP / üretici paketi")
             self.assertIn("boot.img", inspection.entries)
+            self.assertEqual(inspection.sha256, hashlib.sha256(path.read_bytes()).hexdigest())
 
     def test_rejects_missing_file(self):
         with self.assertRaises(FileNotFoundError):

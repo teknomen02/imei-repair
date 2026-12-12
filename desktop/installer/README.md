@@ -22,7 +22,8 @@ powershell -ExecutionPolicy Bypass -File .\installer\build_windows.ps1
 3. Çıktı: `desktop\dist-installer\OLD-GSM-Tools-Setup.exe`
 
 GitHub Actions üzerinde aynı paket `Build Windows installer` iş akışıyla manuel
-tetiklenebilir veya `v*` etiketiyle otomatik üretilir. Sonuç, Actions sayfasındaki
-`OLD-GSM-Tools-Setup` artifact'ı olarak indirilir.
+tetiklenebilir veya `v*` etiketiyle otomatik üretilir. Her çalıştırma Setup ve
+SHA-256 dosyasını Actions artifact'ı olarak yükler. `v*` etiketiyle başlayan
+çalıştırmalar ayrıca iki dosyayı GitHub Release varlığı olarak yayımlar.
 
 Kurulum yönetici yetkisi ister. İnternet erişimi gerektiği için Platform Tools, Google USB sürücüsü ve VC++ çalışma zamanı resmi Microsoft/Google adreslerinden indirilir. Marka özel sürücü paketleri lisans ve dağıtım sınırlamaları nedeniyle kuruluma gömülmez; uygulama içindeki USB Sürücüleri bölümü üreticinin resmi kaynağına yönlendirir.

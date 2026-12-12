@@ -10,10 +10,10 @@ class Capability(Enum):
     AUTHORIZED_FLASH = "Yetkili firmware yükleme"
     IMEI_VALIDATION = "IMEI doğrulama"
     OFFICIAL_ACCOUNT_RECOVERY = "Resmi hesap kurtarma"
-    PARTITION_BACKUP = "Bölüm yedekleme"
+    PARTITION_BACKUP = "Bölüm yedeği bütünlük kaydı"
     OFFICIAL_RECOVERY = "Resmi kurtarma yükleme"
     ROOT_STATUS = "Root durumu kontrolü"
-    QCN_BACKUP = "QCN yedekleme"
+    QCN_BACKUP = "QCN yedek bütünlük kaydı"
     APPLICATION_INVENTORY = "Uygulama envanteri"
     SECURITY_INVENTORY = "Güvenlik envanteri"
 

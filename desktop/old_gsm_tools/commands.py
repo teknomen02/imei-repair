@@ -36,9 +36,13 @@ class CommandRunner:
     def _resolve(self, tool: str, explicit_path: str | None) -> str:
         if tool == "powershell":
             path = explicit_path or shutil.which("powershell") or shutil.which("pwsh")
+        elif tool == "pnputil":
+            path = explicit_path or shutil.which("pnputil") or shutil.which("pnputil.exe")
         else:
             path = explicit_path or (self.adb_path if tool == "adb" else self.fastboot_path)
         if not path:
+            if tool not in {"adb", "fastboot"}:
+                raise ToolNotFoundError(f"{tool} bulunamadı veya bu işletim sisteminde desteklenmiyor.")
             raise ToolNotFoundError(
                 f"{tool} bulunamadı. Android SDK Platform Tools'u yükleyip PATH'e ekleyin."
             )
@@ -101,13 +105,35 @@ class CommandRunner:
         for line in output.splitlines()[1:]:
             fields = line.split()
             if len(fields) >= 2 and fields[1] != "offline":
-                devices.append(Device(fields[0], DeviceMode.ADB, fields[1]))
+                metadata = dict(
+                    field.split(":", 1)
+                    for field in fields[2:]
+                    if ":" in field
+                )
+                devices.append(
+                    Device(
+                        fields[0],
+                        DeviceMode.ADB,
+                        fields[1],
+                        product=metadata.get("product", ""),
+                        model=metadata.get("model", "").replace("_", " "),
+                        device_name=metadata.get("device", ""),
+                    )
+                )
         return devices
 
     @staticmethod
     def _parse_fastboot_devices(output: str) -> list[Device]:
         return [
-            Device(fields[0], DeviceMode.FASTBOOT, "connected")
+            Device(
+                fields[0],
+                DeviceMode.FASTBOOT,
+                "connected",
+                product=next(
+                    (field.partition(":")[2] for field in fields[1:] if field.startswith("product:")),
+                    "",
+                ),
+            )
             for line in output.splitlines()
             if (fields := line.split())
         ]

@@ -14,6 +14,9 @@ class Device:
     identifier: str
     mode: DeviceMode
     state: str
+    product: str = ""
+    model: str = ""
+    device_name: str = ""
 
 
 @dataclass(frozen=True)
